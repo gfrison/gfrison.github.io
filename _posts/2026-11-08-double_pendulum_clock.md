@@ -1,8 +1,8 @@
 ---
 title: "Double Pendulum Clock"
-date: 2026-09-09 
+date: 2026-11-08 
 permalink: /rnd/double-pendulum-clock
-last_modified_at: 2026-09-09
+last_modified_at: 2026-11-08
 header:
   og_image: /assets/images/rnd/og-clock-header.jpg
 ---
