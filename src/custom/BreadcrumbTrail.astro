@@ -1,0 +1,52 @@
+---
+// One-line breadcrumb. Every segment except the last is a link and keeps its
+// full width; the last segment (the resource or page name) truncates instead.
+type Crumb = {
+  label: string;
+  href?: string;
+};
+
+type Props = {
+  items: Crumb[];
+};
+
+const { items } = Astro.props;
+---
+
+<nav class="app-layout mt-8 mb-1" aria-label="breadcrumb">
+  <ul
+    class="flex flex-nowrap items-center gap-x-1 overflow-hidden font-light [&>li:not(:last-child)>a]:hover:opacity-100"
+  >
+    {
+      items.map((item, index) => {
+        const last = index === items.length - 1;
+        return (
+          <li
+            class:list={[
+              "flex items-center gap-x-1",
+              last ? "min-w-0" : "shrink-0",
+            ]}
+          >
+            {item.href && !last ? (
+              <a href={item.href} class="opacity-70">
+                {item.label}
+              </a>
+            ) : (
+              <span
+                class:list={["opacity-75", { truncate: last }]}
+                aria-current="page"
+              >
+                {item.label}
+              </span>
+            )}
+            {!last && (
+              <span aria-hidden="true" class="opacity-70">
+                &raquo;
+              </span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

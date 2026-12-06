@@ -1,0 +1,67 @@
+---
+import { render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/custom/DocBreadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import HubList from "@/custom/HubList.astro";
+import PdfViewer from "@/custom/PdfViewer.astro";
+import PostToc from "./post/_components/PostToc.astro";
+import BackToTopButton from "./post/_components/BackToTopButton.astro";
+import { hubChildren, isHub, type Doc } from "@/custom/docs";
+import config from "@/config";
+
+// MIGRATION (T8): page documents of the Jekyll site (`_pages`, `_patents`,
+// `_projects`): everything without a `pubDatetime`. A hub document, ie. one
+// with `view: grid` (Jekyll `entries_layout: grid`), additionally lists the
+// documents nested below its URL, which is what the Jekyll `collection`
+// layout did.
+type Props = {
+  doc: Doc;
+  docs: Doc[];
+};
+
+const { doc, docs } = Astro.props;
+const { title, description, ogImage, canonicalURL, hideToc, pdf } = doc.data;
+
+const { Content, headings } = await render(doc);
+// Same gate as PostDoc.astro: a page document (/patents/<invention>) can be
+// long enough to want the TOC its posting siblings get.
+const tocHeadings = config.features.toc && !hideToc ? headings : [];
+const children = isHub(doc) ? hubChildren(doc, docs) : [];
+// A document whose description repeats its title (/cv, /patents) would print
+// that line twice under the heading, so the subtitle is dropped when it adds
+// nothing.
+const subtitle = description === title ? undefined : description;
+---
+
+<Layout
+  title={`${title} | ${config.site.title}`}
+  description={description}
+  ogImage={ogImage}
+  canonicalURL={canonicalURL}
+>
+  <Header />
+
+  <Breadcrumb doc={doc} />
+
+  <Main pageTitle={title} pageDesc={subtitle} class="app-prose">
+    {
+      pdf ? (
+        <PdfViewer src={pdf} title={title} />
+      ) : (
+        <>
+          <div id="article" class="post-body">
+            <PostToc headings={tocHeadings} />
+            <Content />
+          </div>
+          <BackToTopButton headings={tocHeadings} />
+        </>
+      )
+    }
+    <HubList {children} />
+  </Main>
+
+  <Footer />
+</Layout>

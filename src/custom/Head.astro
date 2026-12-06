@@ -1,0 +1,17 @@
+---
+// Rendered in <head> on every page, after the theme's own tags. Add
+// your own tags here: analytics, site verification, extra <meta> or
+// <link>, stylesheets. This file is yours: AstroPaper never changes it
+// after release.
+
+// MIGRATION (T8): formulas of the Jekyll corpus are rendered by KaTeX at build
+// time (remark-math + rehype-katex in astro.config.ts). Importing the template
+// stylesheet makes Vite bundle it and rewrite the KaTeX font URLs, so nothing
+// extra has to be copied into public/.
+import "katex/dist/katex.min.css";
+
+type Props = {
+  title: string;
+  description: string;
+};
+---

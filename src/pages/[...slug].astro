@@ -1,0 +1,152 @@
+---
+// MIGRATION (T8): one route serves the whole migrated corpus at the site root.
+//
+// The Jekyll site's addresses are its contract — `permalink` (and only
+// `permalink`) decides them, and `tools/check.py` and `tools/verify.py` compare
+// every generated file against them. They have no common prefix
+// (/2008-02-21/lets-get-scrum, /patents/optimizing-relevance, /cv, /contact),
+// so the AstroPaper route `src/pages/posts/[...slug]` cannot serve them and the
+// catch-all has to sit here, at the root.
+//
+// The same route renders:
+//   * the recursive folder listings (home is the root folder);
+//   * a document (post layout or page layout);
+//   * the meta-refresh stubs of redirects.json.
+//
+// `page{n}` is reserved for folder pagination, so a folder that is also a
+// document (`/patents`) can keep its document while its listing lives at
+// `/patents/page1`, `/patents/page2`, ...
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import {
+  adjacent,
+  docParam,
+  docsInFolder,
+  folderPrefixes,
+  getDocs,
+  getListingDocs,
+  isPosting,
+  paginateDocs,
+  redirectPaths,
+  type AdjacentPosting,
+  type Doc,
+  type DocPage,
+  type Posting,
+} from "@/custom/docs";
+import PostDoc from "@/custom/PostDoc.astro";
+import PageDoc from "@/custom/PageDoc.astro";
+import RedirectPage from "@/custom/RedirectPage.astro";
+import HomePage from "@/custom/HomePage.astro";
+import FolderPage from "@/custom/FolderPage.astro";
+import config from "@/config";
+
+type Props =
+  | { kind: "home"; page: DocPage }
+  | { kind: "folder"; page: DocPage; folder: string; rootHref: string }
+  | {
+      kind: "doc";
+      post: Doc;
+      docs: Doc[];
+      prevPost: AdjacentPosting;
+      nextPost: AdjacentPosting;
+    }
+  | { kind: "redirect"; to: string };
+
+export async function getStaticPaths() {
+  const docs = await getDocs();
+  // newest first, drafts and page documents excluded (src/utils/postFilter.ts)
+  const postings = getSortedPosts(docs);
+  // newest first, drafts excluded: the folder listings use this order
+  const listing = await getListingDocs();
+  // A draft owns no page, so it must not make a folder look like a document.
+  const docParams = new Set(
+    docs.filter(doc => !doc.data.draft).map(docParam)
+  );
+
+  const folderPaths = folderPrefixes(listing).flatMap(folder => {
+    const items = docsInFolder(listing, folder);
+    // A document owns the folder root: its listing starts at page1. Otherwise
+    // page 1 is the folder itself, like the old site's `/` and `/page2`.
+    const rootIsDoc = folder !== "" && docParams.has(folder);
+    const pathFor = (page: number) => {
+      if (rootIsDoc) return `${folder}/page${page}`;
+      if (page === 1) return folder;
+      return folder ? `${folder}/page${page}` : `page${page}`;
+    };
+    const rootHref = `/${pathFor(1)}`;
+
+    return paginateDocs(items, config.posts.perPage, pathFor).map(
+      ({ path, page }) => ({
+        params: { slug: path || undefined },
+        props:
+          folder === ""
+            ? { kind: "home" as const, page }
+            : { kind: "folder" as const, page, folder, rootHref },
+      })
+    );
+  });
+
+  // Drafts are not pages of the new site: they are skipped entirely, so a
+  // redirect stub can still own an old address a draft used to hold.
+  const docPaths = docs.filter(post => !post.data.draft).map(post => {
+    // "prev" is the older posting, "next" the newer one. Page documents take
+    // part in neither, and are not in the list to begin with.
+    const index = isPosting(post) ? postings.indexOf(post) : -1;
+    return {
+      params: { slug: docParam(post) },
+      props: {
+        kind: "doc" as const,
+        post,
+        docs,
+        prevPost: index >= 0 ? adjacent(postings, index + 1) : null,
+        nextPost: index >= 0 ? adjacent(postings, index - 1) : null,
+      },
+    };
+  });
+
+  // Old addresses keep their stub only when nothing newer serves that path:
+  // `/page2` is now a real listing page, so its old redirect must stand down.
+  const taken = new Set<string>();
+  for (const entry of [...folderPaths, ...docPaths]) {
+    if (entry.params.slug) taken.add(entry.params.slug);
+  }
+  const stubPaths = redirectPaths()
+    .filter(({ from }) => !taken.has(from))
+    .map(({ from, to }) => ({
+      params: { slug: from },
+      props: { kind: "redirect" as const, to },
+    }));
+
+  return [...folderPaths, ...docPaths, ...stubPaths];
+}
+
+const props = Astro.props;
+
+// Which page this render produces, decided once here so the template below
+// stays a plain choice between them.
+const homePage = props.kind === "home" ? props.page : undefined;
+const folderPage = props.kind === "folder" ? props.page : undefined;
+const folder = props.kind === "folder" ? props.folder : "";
+const rootHref = props.kind === "folder" ? props.rootHref : "/";
+const posting: Posting | undefined =
+  props.kind === "doc" && isPosting(props.post) ? props.post : undefined;
+const pageDoc: Doc | undefined =
+  props.kind === "doc" && !isPosting(props.post) ? props.post : undefined;
+const redirectTo = props.kind === "redirect" ? props.to : undefined;
+const docs: Doc[] = props.kind === "doc" ? props.docs : [];
+const prevPost: AdjacentPosting = props.kind === "doc" ? props.prevPost : null;
+const nextPost: AdjacentPosting = props.kind === "doc" ? props.nextPost : null;
+---
+
+{
+  homePage ? (
+    <HomePage page={homePage} />
+  ) : folderPage ? (
+    <FolderPage page={folderPage} {folder} {rootHref} />
+  ) : posting ? (
+    <PostDoc post={posting} {prevPost} {nextPost} />
+  ) : pageDoc ? (
+    <PageDoc doc={pageDoc} {docs} />
+  ) : redirectTo ? (
+    <RedirectPage to={redirectTo} />
+  ) : null
+}

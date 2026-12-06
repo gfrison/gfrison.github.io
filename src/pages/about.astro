@@ -1,0 +1,81 @@
+---
+// MIGRATION (T8): the theme ships this page reading `src/content/pages/about.md`,
+// content that belongs to the AstroPaper demo site and is parked by
+// tools/jekyll2astro.py. The Jekyll source has no about page (its `_pages`
+// folder holds `patents` and `projects`, and `contact` is not migrated), but
+// the header links to `/about`, so the page is written here directly: a short
+// description of the site plus a directory of the sections the Jekyll corpus
+// actually has.
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+
+const title = "About";
+const description = `About ${config.site.title}, the notes, patents and projects of ${config.site.author}.`;
+
+const sections = [
+  {
+    href: "/",
+    name: "Notes",
+    text: "Everything written down, newest first.",
+  },
+  {
+    href: "/patents",
+    name: "Patents",
+    text: "Patent documents, with the full text of each one.",
+  },
+  {
+    href: "/projects",
+    name: "Projects",
+    text: "Software and experiments that grew into their own pages.",
+  },
+  {
+    href: "/cv",
+    name: "Curriculum vitae",
+    text: "The long version, also downloadable as a PDF.",
+  },
+  {
+    href: "/tags",
+    name: "Tags",
+    text: "The whole archive by topic.",
+  },
+  {
+    href: "/archives",
+    name: "Archives",
+    text: "The whole archive by year.",
+  },
+];
+---
+
+<Layout
+  title={`${title} | ${config.site.title}`}
+  description={description}
+  canonicalURL={Astro.url.href}
+>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={title} pageDesc={description} class="app-prose">
+    <p>
+      {config.site.title} is where {config.site.author} keeps notes on machine
+      learning, natural language processing, search, music and the occasional
+      piece of hardware — writing that started in 2008 and is still growing.
+      Older entries may mention tools and datasets that no longer exist; they are
+      left as they were written.
+    </p>
+    <h2>Where to go from here</h2>
+    <ul>
+      {sections.map(({ href, name, text }) => (
+        <li>
+          <a href={href}>{name}</a> — {text}
+        </li>
+      ))}
+    </ul>
+  </Main>
+
+  <Footer />
+</Layout>

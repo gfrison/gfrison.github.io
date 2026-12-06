@@ -1,0 +1,41 @@
+---
+import Datetime from "@/components/Datetime.astro";
+import { creationDate, docType, docUrl, type Doc } from "@/custom/docs";
+import { toTransitionName } from "@/utils/toTransitionName";
+import FolderIcon from "./FolderIcon.astro";
+
+// Recursive folder listing: one resource per line.
+type Props = {
+  children: Doc[];
+};
+
+const { children } = Astro.props;
+---
+
+{
+  children.length > 0 && (
+    <ul class="mt-6">
+      {children.map(child => {
+        const date = creationDate(child);
+        return (
+          <li class="border-border border-b py-4 last:border-b-0">
+            <div class="flex items-start justify-between gap-3">
+              <h2 class="text-accent text-lg leading-snug font-medium">
+                <a
+                  href={docUrl(child, Astro.currentLocale)}
+                  transition:name={toTransitionName(child.id)}
+                  class="decoration-dashed underline-offset-4 hover:underline"
+                >
+                  {child.data.title}
+                </a>
+              </h2>
+              <FolderIcon type={docType(child)} class="mt-1" />
+            </div>
+            {date && <Datetime pubDatetime={date} size="sm" />}
+            <p class="mt-1">{child.data.description}</p>
+          </li>
+        );
+      })}
+    </ul>
+  )
+}

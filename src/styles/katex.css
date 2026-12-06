@@ -1,0 +1,16 @@
+/* jekyll2astro: KaTeX follows the site theme.
+   katex.min.css draws every glyph with currentColor, but math is not one of the
+   elements typography.css repaints with text-foreground: a display formula sits
+   directly under .app-prose and inherits Tailwind Typography's light-theme body
+   colour, which is unreadable on the dark background. */
+.katex,
+.katex-display {
+  color: var(--foreground);
+}
+
+/* Long display formulas scroll instead of widening the page. */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
+}

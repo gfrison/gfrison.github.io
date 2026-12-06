@@ -1,0 +1,43 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { folderLabel } from "@/custom/docs";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+import BreadcrumbTrail from "./BreadcrumbTrail.astro";
+
+// Breadcrumb of a folder listing: Home > 2022 > 04 > 26 ( > Page 2 ).
+type Props = {
+  folder: string;
+  currentPage: number;
+  /** Page 1 of this listing (the folder itself, or folder/page1). */
+  rootHref: string;
+};
+
+const { folder, currentPage, rootHref } = Astro.props;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const segments = folder.split("/").filter(Boolean);
+const items = [
+  { label: t.nav.home, href: getRelativeLocaleUrl(locale, "") },
+  ...segments.map((segment, index) => {
+    const last = index === segments.length - 1;
+    const path = segments.slice(0, index + 1).join("/");
+    return {
+      label: folderLabel(segment),
+      href:
+        last && currentPage === 1
+          ? undefined
+          : last
+            ? rootHref
+            : getRelativeLocaleUrl(locale, path),
+    };
+  }),
+  ...(currentPage > 1
+    ? [{ label: `${t.pagination.page} ${currentPage}` }]
+    : []),
+];
+---
+
+<BreadcrumbTrail {items} />

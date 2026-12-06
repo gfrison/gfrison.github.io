@@ -1,0 +1,33 @@
+---
+import config from "@/config";
+
+// MIGRATION (T8): stand-in for an address the Jekyll site published elsewhere.
+// The pairs come from `redirects.json` (written by tools/jekyll2astro.py from
+// the `redirect_from` frontmatter, the old paginated home pages and the retired
+// category archive). GitHub Pages answered those addresses with a meta-refresh
+// page, and that behaviour is kept, so no inbound link or bookmark breaks.
+// These pages are `noindex`: only the target URL belongs to the sitemap.
+type Props = {
+  to: string;
+};
+
+const { to } = Astro.props;
+---
+
+<!doctype html>
+<html lang={config.site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{config.site.title}</title>
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={to} />
+  </head>
+  <body>
+    <p>
+      This page has moved to
+      <a href={to}>{to}</a>.
+    </p>
+  </body>
+</html>

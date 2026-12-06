@@ -1,0 +1,44 @@
+---
+import IconBulb from "@/assets/icons/folders/bulb.svg";
+import IconFile from "@/assets/icons/folders/file.svg";
+import IconFlask from "@/assets/icons/folders/flask.svg";
+import IconFolder from "@/assets/icons/folders/folder.svg";
+import IconPen from "@/assets/icons/folders/pen.svg";
+import config from "@/config";
+
+// The listing spans every folder of the content tree, so each entry shows what
+// kind of resource it is (post, patent, project, pdf, rnd). The type -> icon
+// name mapping is user configuration (gfrison.config.ts); this file is the only
+// place that knows which SVG a name refers to.
+type Props = {
+  /** Document type, as returned by docType() in src/custom/docs.ts */
+  type: string;
+  class?: string;
+};
+
+const { type, class: className } = Astro.props;
+
+const icons: Record<string, typeof IconFile> = {
+  bulb: IconBulb,
+  file: IconFile,
+  flask: IconFlask,
+  folder: IconFolder,
+  pen: IconPen,
+};
+
+const { icons: configured, defaultIcon } = config.folders;
+const name = configured[type] ?? defaultIcon;
+const Icon = icons[name] ?? icons[defaultIcon] ?? IconFile;
+const label = type.charAt(0).toUpperCase() + type.slice(1);
+---
+
+<span
+  class:list={[
+    "text-muted-foreground inline-flex shrink-0 items-center",
+    className,
+  ]}
+  title={label}
+>
+  <Icon aria-hidden="true" class="size-4" />
+  <span class="sr-only">{label}</span>
+</span>

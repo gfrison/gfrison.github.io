@@ -1,0 +1,39 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import Pagination from "@/components/Pagination.astro";
+import FolderList from "@/custom/FolderList.astro";
+import FolderBreadcrumb from "@/custom/FolderBreadcrumb.astro";
+import type { DocPage } from "@/custom/docs";
+import { folderTitle } from "@/custom/docs";
+import config from "@/config";
+
+// A folder listing (every level below the home page): every document found
+// recursively under that folder, paginated like any other collection.
+type Props = {
+  page: DocPage;
+  folder: string;
+  /** Page 1 of this listing, for the breadcrumb. */
+  rootHref: string;
+};
+
+const { page, folder, rootHref } = Astro.props;
+
+const title = folderTitle(folder);
+---
+
+<Layout title={`${title} | ${config.site.title}`}>
+  <Header />
+
+  <FolderBreadcrumb {folder} currentPage={page.currentPage} {rootHref} />
+
+  <Main pageTitle={title}>
+    <FolderList children={page.data} />
+  </Main>
+
+  <Pagination {page} />
+
+  <Footer noMarginTop={page.lastPage > 1} />
+</Layout>

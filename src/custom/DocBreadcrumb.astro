@@ -1,0 +1,32 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { folderLabel, folderOf, type Doc } from "@/custom/docs";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+import BreadcrumbTrail from "./BreadcrumbTrail.astro";
+
+// The breadcrumb of a resource follows its URL tree: Home > 2022 > 04 > 26 >
+// title. The folder path mirrors src/content, and every segment links to the
+// listing of everything below it. The title is the only part that truncates.
+type Props = {
+  doc: Pick<Doc, "id" | "data">;
+};
+
+const { doc } = Astro.props;
+const { title } = doc.data;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const segments = folderOf(doc).split("/").filter(Boolean);
+const items = [
+  { label: t.nav.home, href: getRelativeLocaleUrl(locale, "") },
+  ...segments.map((segment, index) => ({
+    label: folderLabel(segment),
+    href: getRelativeLocaleUrl(locale, segments.slice(0, index + 1).join("/")),
+  })),
+  { label: title },
+];
+---
+
+<BreadcrumbTrail {items} />

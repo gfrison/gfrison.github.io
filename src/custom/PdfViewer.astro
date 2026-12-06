@@ -1,0 +1,349 @@
+---
+// MIGRATION (T8): the Jekyll site rendered `pdf:` documents through
+// `_layouts/pdf.md`, a PDF.js viewer that drew every page into a canvas. The
+// browser's own viewer (an <object>/<embed> of the file) adds its chrome and,
+// in Firefox, a thumbnail pane on the left. This component reproduces the
+// Jekyll layout instead: pages stacked at full width, with the download and
+// full-screen actions outside the viewer itself and no side pane.
+//
+// The document is loaded from the URL in `data-src` at run time; the PDF itself
+// is a static file copied into public/ (tools/assets.py), so nothing here is
+// bundled at build time.
+type Props = {
+  src: string;
+  title?: string;
+};
+
+const { src, title } = Astro.props;
+const label = title ? `${title} (PDF)` : "PDF document";
+---
+
+<div class="pdf-document">
+  <div class="pdf-toolbar">
+    <button
+      type="button"
+      class="pdf-button"
+      data-pdf-fullscreen
+      title="Full screen"
+      aria-label="Full screen"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+      <span>Full screen</span>
+    </button>
+    <a
+      class="pdf-button"
+      href={src}
+      download
+      title="Download PDF"
+      aria-label="Download PDF"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span>Download</span>
+    </a>
+  </div>
+
+  <section
+    class="pdf-viewer"
+    data-pdf-viewer
+    data-src={src}
+    aria-label={label}
+  >
+    <div class="pdf-container" data-pdf-container>
+      <p class="pdf-loading">Loading PDF…</p>
+    </div>
+  </section>
+
+  <noscript>
+    <p>
+      This document is a PDF: <a href={src}>{src}</a>. The link opens or downloads
+      it.
+    </p>
+  </noscript>
+</div>
+
+<style is:global>
+  .pdf-document {
+    margin-top: 1.5rem;
+  }
+
+  .pdf-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .pdf-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--color-border, currentColor);
+    border-radius: 0.375rem;
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-decoration: none;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .pdf-button:hover {
+    background: color-mix(in oklab, currentColor 10%, transparent);
+  }
+
+  .pdf-button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .pdf-viewer {
+    width: 100%;
+  }
+
+  .pdf-container {
+    width: 100%;
+    overflow: auto;
+    padding: 0.5rem;
+    text-align: center;
+    background: color-mix(in oklab, var(--color-foreground) 6%, transparent);
+    border-radius: 0.375rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pdf-loading {
+    margin: 0;
+    padding: 1rem;
+  }
+
+  .pdf-sheet {
+    position: relative;
+    display: block;
+    margin: 0 auto 1rem;
+    width: fit-content;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+    background: #fff;
+  }
+
+  .pdf-sheet:last-child {
+    margin-bottom: 0;
+  }
+
+  .pdf-sheet canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Full screen: the native API when it can target the document, the CSS
+     fallback otherwise (mobile/iOS). The toolbar is outside the viewer, so the
+     document is what goes full screen. */
+  .pdf-document.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    margin: 0;
+    padding: 4rem 1rem 1rem;
+    overflow: auto;
+    background: var(--color-background);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pdf-document.is-fullscreen .pdf-toolbar {
+    position: fixed;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 10000;
+    margin: 0;
+  }
+</style>
+
+<script is:inline type="module">
+  // Same CDN modules as `_layouts/pdf.md` in the Jekyll source. The script is
+  // inline so Vite never tries to resolve these absolute URLs at build time.
+  import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@^4/build/pdf.min.mjs";
+  import * as pdfjsViewer from "https://cdn.jsdelivr.net/npm/pdfjs-dist@^4/web/pdf_viewer.mjs";
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@^4/build/pdf.worker.min.mjs";
+
+  async function renderPdf(root) {
+    const pdfUrl = root.dataset.src;
+    const container = root.querySelector("[data-pdf-container]");
+    if (!pdfUrl || !container) return;
+
+    const pdf = await pdfjsLib.getDocument({ url: pdfUrl }).promise;
+    const linkService = new pdfjsViewer.PDFLinkService({
+      externalLinkTarget: pdfjsViewer.LinkTarget.BLANK,
+      externalLinkRel: "noopener noreferrer",
+    });
+
+    const pageWrappers = [];
+    const pageViewports = [];
+
+    // Minimal viewer so PDFLinkService can resolve internal links (TOC,
+    // cross-references, footnotes) by scrolling to the target page.
+    const simpleViewer = {
+      get pagesCount() {
+        return pdf.numPages;
+      },
+      get currentPageNumber() {
+        return 1;
+      },
+      set currentPageNumber(_) {},
+      isInPresentationMode: false,
+      getPageView(index) {
+        return { div: pageWrappers[index] };
+      },
+      scrollPageIntoView({ pageNumber, destArray }) {
+        const wrapper = pageWrappers[pageNumber - 1];
+        const vp = pageViewports[pageNumber - 1];
+        if (!wrapper) return;
+        let yInPage = 0;
+        if (
+          destArray &&
+          vp &&
+          destArray[1] &&
+          destArray[1].name === "XYZ" &&
+          destArray[3] != null
+        ) {
+          yInPage = vp.convertToViewportPoint(
+            destArray[2] || 0,
+            destArray[3]
+          )[1];
+        }
+        const inFullscreen =
+          Boolean(document.fullscreenElement) ||
+          Boolean(root.closest(".pdf-document")?.classList.contains("is-fullscreen"));
+        if (inFullscreen) {
+          container.scrollTo({
+            top: wrapper.offsetTop + yInPage - 10,
+            behavior: "smooth",
+          });
+        } else {
+          const absY =
+            window.scrollY + wrapper.getBoundingClientRect().top + yInPage;
+          window.scrollTo({ top: absY - 10, behavior: "smooth" });
+        }
+      },
+    };
+    linkService.setViewer(simpleViewer);
+    linkService.setDocument(pdf);
+
+    container.replaceChildren();
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+      const base = page.getViewport({ scale: 1 });
+      // Fit the page to the full width of the viewer instead of a fixed zoom.
+      const available = Math.max(320, container.clientWidth - 16);
+      const scale = available / base.width;
+      const viewport = page.getViewport({ scale });
+      const dpr = window.devicePixelRatio || 1;
+
+      const pageWrapper = document.createElement("div");
+      pageWrapper.className = "pdf-sheet";
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      canvas.width = Math.floor(viewport.width * dpr);
+      canvas.height = Math.floor(viewport.height * dpr);
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+      pageWrapper.appendChild(canvas);
+
+      const annotationLayerDiv = document.createElement("div");
+      annotationLayerDiv.className = "annotationLayer";
+      annotationLayerDiv.style.position = "absolute";
+      annotationLayerDiv.style.inset = "0";
+      // PDF.js positions annotations (links) with this variable.
+      annotationLayerDiv.style.setProperty("--scale-factor", scale);
+      pageWrapper.appendChild(annotationLayerDiv);
+
+      container.appendChild(pageWrapper);
+      pageWrappers[pageNum - 1] = pageWrapper;
+      pageViewports[pageNum - 1] = viewport;
+
+      context.scale(dpr, dpr);
+      await page.render({ canvasContext: context, viewport }).promise;
+
+      const annotations = await page.getAnnotations();
+      const annotationLayer = new pdfjsLib.AnnotationLayer({
+        div: annotationLayerDiv,
+        accessibilityManager: null,
+        annotationCanvasMap: null,
+        page,
+        viewport: viewport.clone({ dontFlip: true }),
+      });
+      await annotationLayer.render({
+        annotations,
+        linkService,
+        renderForms: false,
+      });
+    }
+  }
+
+  function initPdfViewers() {
+    document.querySelectorAll("[data-pdf-viewer]").forEach(root => {
+      if (root.dataset.rendered) return;
+      root.dataset.rendered = "1";
+      renderPdf(root).catch(error => {
+        console.error(error);
+        const container = root.querySelector("[data-pdf-container]");
+        const url = root.dataset.src;
+        if (container) {
+          container.innerHTML =
+            '<p>Unable to load PDF. <a href="' +
+            url +
+            '">Download the document instead.</a></p>';
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-pdf-fullscreen]").forEach(button => {
+      if (button.dataset.wired) return;
+      button.dataset.wired = "1";
+      button.addEventListener("click", () => {
+        const doc = button.closest(".pdf-document");
+        const root = doc?.querySelector("[data-pdf-viewer]");
+        if (!doc || !root) return;
+        const supported = Boolean(
+          doc.requestFullscreen || doc.webkitRequestFullscreen
+        );
+        if (!supported) {
+          doc.classList.toggle("is-fullscreen");
+          return;
+        }
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        } else if (doc.requestFullscreen) {
+          doc.requestFullscreen();
+        } else {
+          doc.webkitRequestFullscreen();
+        }
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", initPdfViewers);
+  initPdfViewers();
+</script>
