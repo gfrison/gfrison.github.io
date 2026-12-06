@@ -34,8 +34,16 @@ export default defineConfig({
   site: config.site.url,
   // Canonical URLs and links carry no trailing slash: `/2018/06/28/first-steps-evolutionary`,
   // not `/2018/06/28/first-steps-evolutionary/`. The dev server redirects to the
-  // slash-less form, and the build keeps emitting `.../index.html` for static hosts.
+  // slash-less form.
   trailingSlash: "never",
+  // Emit `foo.html` instead of `foo/index.html`. GitHub Pages redirects `/foo`
+  // to `/foo/` when the directory exists, while the Cloudflare rule for this
+  // domain strips the slash again, so the two bounce in a loop (and one hop goes
+  // through http). GitHub Pages serves `/foo` from `foo.html` directly, so with
+  // this format there is no redirect at all and the URL stays slash-less.
+  build: {
+    format: "file",
+  },
   integrations: [
     mdx(),
     sitemap({

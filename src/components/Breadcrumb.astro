@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { stripBase, stripLocale } from "@/utils/withBase";
+import { cleanUrl } from "@/custom/url";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -9,7 +10,10 @@ const t = useTranslations(locale);
 
 // Strip base prefix and trailing slash, then locale prefix so segments
 // reflect the logical page path only.
-const pathWithoutBase = stripBase(Astro.url.pathname).replace(/\/+$/, "");
+const pathWithoutBase = stripBase(cleanUrl(Astro.url.pathname)).replace(
+  /\/+$/,
+  ""
+);
 const currentUrlPath = stripLocale(pathWithoutBase, locale);
 
 // Get url array from path
