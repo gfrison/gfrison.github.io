@@ -67,7 +67,7 @@ ogImage: /assets/images/rnd/og-clock-header.jpg
 
 </div>
 
-<script data-astro-rerun>
+<script data-astro-rerun data-cfasync="false">
     (function() {
         const canvas = document.getElementById('clockCanvas');
         const ctx = canvas.getContext('2d');

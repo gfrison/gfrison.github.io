@@ -177,7 +177,7 @@ const label = title ? `${title} (PDF)` : "PDF document";
   }
 </style>
 
-<script is:inline type="module">
+<script is:inline type="module" data-cfasync="false" data-astro-rerun>
   // Same CDN modules as `_layouts/pdf.md` in the Jekyll source. The script is
   // inline so Vite never tries to resolve these absolute URLs at build time.
   import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@^4/build/pdf.min.mjs";
