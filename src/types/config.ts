@@ -112,12 +112,23 @@ interface FoldersConfig {
   icons?: Record<string, string>;
 }
 
+interface AnalyticsConfig {
+  /**
+   * Google Analytics 4 measurement id of the site's web data stream, e.g.
+   * "G-XXXXXXXXXX". The gtag snippet is added to every page while it is set;
+   * an empty value keeps analytics out of the build altogether.
+   */
+  googleAnalytics?: string;
+}
+
 interface AstroPaperConfig {
   site: SiteConfig;
   posts?: PostsConfig;
   features?: FeaturesConfig;
   /** Icons shown for each listing folder on the home and posts pages */
   folders?: FoldersConfig;
+  /** Page-view tracking added to every page's <head> */
+  analytics?: AnalyticsConfig;
   /** Social profile links shown in header/footer */
   socials?: SocialLink[];
   /** Share links shown on post detail pages */
@@ -144,6 +155,8 @@ export interface ResolvedAstroPaperConfig {
   posts: Required<PostsConfig>;
   features: Required<FeaturesConfig>;
   folders: Required<FoldersConfig>;
+  /** Empty when no tracker is configured, which is what a local build wants. */
+  analytics: Required<AnalyticsConfig>;
   socials: SocialLink[];
   shareLinks: ShareLink[];
 }

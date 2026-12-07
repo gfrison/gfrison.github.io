@@ -40,6 +40,10 @@ export default defineAstroPaperConfig({
     search: "pagefind",
     toc: true,
   },
+  analytics: {
+    // GA4 web data stream for gfrison.com.
+    googleAnalytics: "G-3VTVTX5PBG",
+  },
   socials: [
     { name: "github",   url: "https://github.com/gfrison/gfrison.github.io" },
     // { name: "x",        url: "https://x.com/username" },

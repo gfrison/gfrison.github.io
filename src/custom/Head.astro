@@ -9,9 +9,48 @@
 // stylesheet makes Vite bundle it and rewrite the KaTeX font URLs, so nothing
 // extra has to be copied into public/.
 import "katex/dist/katex.min.css";
+import config from "@/config";
 
 type Props = {
   title: string;
   description: string;
 };
+
+// The GA4 measurement id, or "" when the site tracks nothing. A dev build stays
+// silent as well: reloading a page on localhost is not a visit worth counting,
+// and `astro check` runs against the dev environment.
+const gaId = import.meta.env.PROD ? config.analytics.googleAnalytics : "";
 ---
+
+{gaId && (
+  <>
+    {/* Astro cannot bundle a snippet meant to define a global before the
+          library loads, so it stays inline (is:inline) and the id comes in
+          through define:vars rather than string interpolation. */}
+    <script is:inline define:vars={{ GA_ID: gaId }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      // The site routes inside the page (astro:transitions ClientRouter), so
+      // the one page_view gtag sends by itself would be the only one ever
+      // recorded and every page after the first would go unseen. The config
+      // therefore sends nothing on its own; astro:page-load, which the router
+      // fires on the first load and after every navigation, reports the page.
+      gtag("config", GA_ID, { send_page_view: false });
+      document.addEventListener("astro:page-load", function () {
+        gtag("event", "page_view", {
+          page_path: window.location.pathname,
+          page_location: window.location.href,
+          page_title: document.title,
+        });
+      });
+    </script>
+    <script
+      is:inline
+      async
+      src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+    ></script>
+  </>
+)}

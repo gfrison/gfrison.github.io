@@ -39,6 +39,9 @@ const config: ResolvedAstroPaperConfig = {
     defaultIcon: userConfig.folders?.defaultIcon ?? "file",
     icons: userConfig.folders?.icons ?? {},
   },
+  analytics: {
+    googleAnalytics: userConfig.analytics?.googleAnalytics ?? "",
+  },
   socials: userConfig.socials ?? [],
   shareLinks: userConfig.shareLinks ?? [],
 };
