@@ -8,18 +8,13 @@ import type { PatentStatus } from "@/custom/docs";
 // while the application is still under examination, a cross when it was refused.
 // The glyphs are Tabler outline like every other icon of the site and take the
 // same muted colour: what a patent reached is what the word says, never the
-// colour. The same icon marks the status in a patent's own record and in the
-// listings that show it, so the wording lives only here.
+// colour. The listings show no word, so the icon has to name itself.
 type Props = {
   status: PatentStatus;
-  /** Whether the status word is already printed nearby, as it is in the fact
-   * table. A bare icon has to name itself to screen readers; one already
-   * labelled must not say the same word twice. */
-  labelled?: boolean;
   class?: string;
 };
 
-const { status, labelled = false, class: className } = Astro.props;
+const { status, class: className } = Astro.props;
 
 const statuses: Record<
   PatentStatus,
@@ -38,11 +33,8 @@ const { Icon, label } = statuses[status];
     "text-muted-foreground inline-flex shrink-0 items-center",
     className,
   ]}
-  title={labelled ? undefined : label}
-  aria-hidden={labelled ? "true" : undefined}
+  title={label}
 >
   <Icon aria-hidden="true" class="size-4" />
-  {
-    !labelled && <span class="sr-only">{label}</span>
-  }
+  <span class="sr-only">{label}</span>
 </span>
