@@ -8,9 +8,11 @@ import { resolveTimezone } from "@/utils/resolveTimezone";
 import type { Patent } from "@/custom/docs";
 
 // The filing record of a patent, as the table the Jekyll corpus wrote by hand:
-// one header row, one value row. Below the small-screen breakpoint there is no
-// room for five columns, so the header row is dropped and each value moves onto
-// its own line, preceded by the label it had as a column.
+// one header row, one value row. The record is a box and the status icon is its
+// stamp, in its top-right corner; the Status column only has to spell the word.
+// Below the small-screen breakpoint there is no room for five columns, so the
+// header row is dropped and each value moves onto its own line, preceded by the
+// label it had as a column.
 type Props = {
   patent: Patent;
 };
@@ -33,53 +35,77 @@ const decision = patent.granted ?? patent.published;
 const decisionLabel = patent.granted ? "Grant Date" : "Publication Date";
 ---
 
-<table class="patent-meta">
-  <thead>
-    <tr>
-      <th scope="col">ID</th>
-      <th scope="col">Status</th>
-      <th scope="col">Submission Date</th>
-      <th scope="col">{decisionLabel}</th>
-      <th scope="col">Authorship</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td data-label="ID">
-        {
-          patent.url ? (
-            <a href={patent.url} rel="external">
-              {patent.id}
-            </a>
-          ) : (
-            patent.id
-          )
-        }
-      </td>
-      <td data-label="Status">
-        <span class="inline-flex items-center gap-x-1.5">
-          <PatentStatus status={patent.status} withText />
+<div class="patent-record">
+  <span class="patent-record-status">
+    <PatentStatus status={patent.status} labelled />
+  </span>
+  <table class="patent-meta">
+    <thead>
+      <tr>
+        <th scope="col">ID</th>
+        <th scope="col">Status</th>
+        <th scope="col">Submission Date</th>
+        <th scope="col">{decisionLabel}</th>
+        <th scope="col">Authorship</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td data-label="ID">
+          {
+            patent.url ? (
+              <a href={patent.url} rel="external">
+                {patent.id}
+              </a>
+            ) : (
+              patent.id
+            )
+          }
+        </td>
+        <td data-label="Status">
           <span class="capitalize">{patent.status}</span>
-        </span>
-      </td>
-      <td data-label="Submission Date">{format(patent.submitted)}</td>
-      <td data-label={decisionLabel}>{format(decision)}</td>
-      <td data-label="Authorship">{patent.authorship}</td>
-    </tr>
-  </tbody>
-</table>
+        </td>
+        <td data-label="Submission Date">{format(patent.submitted)}</td>
+        <td data-label={decisionLabel}>{format(decision)}</td>
+        <td data-label="Authorship">{patent.authorship}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 <style>
+  .patent-record {
+    position: relative;
+  }
+
+  /* Narrow screens stack the record into label/value lines, so the stamp keeps
+     its own line above it, still at the right. */
+  .patent-record-status {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.25rem;
+  }
+
   /* Below Tailwind's `sm`, the table becomes a list of label/value lines. */
   @media (max-width: 39.99rem) {
-    .patent-meta,
+    /* Prose gives the table the space above it; the stamp is the record's first
+       line now, so the record keeps that space and the stamp hugs the box. */
+    .patent-record {
+      margin-top: 1.75rem;
+    }
+
+    .patent-meta {
+      display: block;
+      margin-top: 0;
+    }
+
     .patent-meta tbody,
     .patent-meta tr {
       display: block;
     }
 
     /* Every value now carries its own label, so the header row only repeats it. */
-    .patent-meta thead {
+    .patent-record thead {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -88,7 +114,7 @@ const decisionLabel = patent.granted ? "Grant Date" : "Publication Date";
       white-space: nowrap;
     }
 
-    .patent-meta td {
+    .patent-record td {
       display: grid;
       grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
       gap: 0.75rem;
@@ -99,13 +125,28 @@ const decisionLabel = patent.granted ? "Grant Date" : "Publication Date";
       text-align: left;
     }
 
-    .patent-meta td:last-child {
+    .patent-record td:last-child {
       border-bottom: 0;
     }
 
-    .patent-meta td::before {
+    .patent-record td::before {
       content: attr(data-label);
       color: var(--color-muted-foreground);
+    }
+  }
+
+  /* Wide enough for the header row, the stamp moves into the corner of the box
+     itself, and the last column makes room for it. */
+  @media (min-width: 40rem) {
+    .patent-record-status {
+      position: absolute;
+      inset-block-start: 0.4rem;
+      inset-inline-end: 0.45rem;
+      margin-bottom: 0;
+    }
+
+    .patent-record th:last-child {
+      padding-inline-end: 1.6rem;
     }
   }
 </style>

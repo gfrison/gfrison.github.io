@@ -4,52 +4,45 @@ import IconPending from "@/assets/icons/patents/status-pending.svg";
 import IconRejected from "@/assets/icons/patents/status-rejected.svg";
 import type { PatentStatus } from "@/custom/docs";
 
-// How far a patent got, as an icon: green once the office granted it, amber
-// while the application is still under examination, red when it was refused.
-// The same icon marks the status in a patent's own fact table and in the
-// listings that show it, so the wording and the colour live only here.
+// How far a patent got, as an icon: a check once the office granted it, a clock
+// while the application is still under examination, a cross when it was refused.
+// The glyphs are Tabler outline like every other icon of the site and take the
+// same muted colour: what a patent reached is what the word says, never the
+// colour. The same icon marks the status in a patent's own record and in the
+// listings that show it, so the wording lives only here.
 type Props = {
   status: PatentStatus;
-  /** Whether the word is printed next to the icon, as it is in the fact table.
-   * A bare icon has to name itself to screen readers; one already labelled must
-   * not say the same word twice. */
-  withText?: boolean;
+  /** Whether the status word is already printed nearby, as it is in the fact
+   * table. A bare icon has to name itself to screen readers; one already
+   * labelled must not say the same word twice. */
+  labelled?: boolean;
   class?: string;
 };
 
-const { status, withText = false, class: className } = Astro.props;
+const { status, labelled = false, class: className } = Astro.props;
 
 const statuses: Record<
   PatentStatus,
-  { Icon: typeof IconGranted; label: string; color: string }
+  { Icon: typeof IconGranted; label: string }
 > = {
-  granted: {
-    Icon: IconGranted,
-    label: "Granted",
-    color: "text-green-600 dark:text-green-400",
-  },
-  pending: {
-    Icon: IconPending,
-    label: "Pending",
-    color: "text-amber-600 dark:text-amber-400",
-  },
-  rejected: {
-    Icon: IconRejected,
-    label: "Rejected",
-    color: "text-red-600 dark:text-red-400",
-  },
+  granted: { Icon: IconGranted, label: "Granted" },
+  pending: { Icon: IconPending, label: "Pending" },
+  rejected: { Icon: IconRejected, label: "Rejected" },
 };
 
-const { Icon, label, color } = statuses[status];
+const { Icon, label } = statuses[status];
 ---
 
 <span
-  class:list={["inline-flex shrink-0 items-center", color, className]}
-  title={withText ? undefined : label}
-  aria-hidden={withText ? "true" : undefined}
+  class:list={[
+    "text-muted-foreground inline-flex shrink-0 items-center",
+    className,
+  ]}
+  title={labelled ? undefined : label}
+  aria-hidden={labelled ? "true" : undefined}
 >
   <Icon aria-hidden="true" class="size-4" />
   {
-    !withText && <span class="sr-only">{label}</span>
+    !labelled && <span class="sr-only">{label}</span>
   }
 </span>

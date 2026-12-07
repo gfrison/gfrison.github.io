@@ -1,5 +1,6 @@
 ---
 import Datetime from "@/components/Datetime.astro";
+import PatentStatus from "@/custom/PatentStatus.astro";
 import { creationDate, docType, docUrl, type Doc } from "@/custom/docs";
 import { toTransitionName } from "@/utils/toTransitionName";
 import FolderIcon from "./FolderIcon.astro";
@@ -29,7 +30,14 @@ const { children } = Astro.props;
                   {child.data.title}
                 </a>
               </h2>
-              <FolderIcon type={docType(child)} class="mt-1" />
+              <span class="mt-1 flex shrink-0 items-center gap-x-2">
+                {/* A patent shows how far it got next to the kind of resource it
+                    is; every other document only shows the latter. */}
+                {child.data.patent && (
+                  <PatentStatus status={child.data.patent.status} />
+                )}
+                <FolderIcon type={docType(child)} />
+              </span>
             </div>
             {date && <Datetime pubDatetime={date} size="sm" />}
             <p class="mt-1">{child.data.description}</p>
