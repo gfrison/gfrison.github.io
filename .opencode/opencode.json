@@ -1,0 +1,31 @@
+{
+  "mcp": {
+    "servers": {
+      "astro-docs": {
+        "type": "remote",
+        "url": "https://mcp.docs.astro.build/mcp"
+      },
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false,
+        "headers": {
+          "CONTEXT7_API_KEY": "{env:C7_TOKEN}"
+        }
+      },
+      "playwright": {
+         "type": "local",
+         "command": ["npx", "-y", "@playwright/mcp@latest", "--headless", "--isolated"]
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+	"enabled": true,
+	"oauth": false,
+	"headers": {
+		"Authorization": "Bearer {env:GITHUB_API_TOKEN}"
+	}
+      }
+    }
+  }
+}

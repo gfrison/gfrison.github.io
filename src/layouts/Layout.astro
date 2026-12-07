@@ -127,6 +127,9 @@ const rssHref = getAssetPath("rss.xml");
     <slot />
     <script>
       import "@/scripts/theme";
+      // Site-wide: any component can render a `data-back-to-top` control and it
+      // works, here or in a page added later, without importing anything.
+      import "@/scripts/backToTop";
     </script>
     <CustomBodyEnd />
   </body>

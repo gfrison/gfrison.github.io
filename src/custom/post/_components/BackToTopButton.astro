@@ -13,15 +13,24 @@ const { headings = [] } = Astro.props;
 const t = useTranslations(Astro.currentLocale);
 const withToc = tocHasEntries(headings);
 const items = withToc ? tocItems(headings) : [];
+// Astro renders a capitalised local as the tag its value names, which lets the
+// one control below be a button or an anchor without repeating its contents.
+// Only a button can own a popover, so a TOC's control has to be one; opening the
+// popover is then `popovertarget`'s, HTML needing no script of ours. Without a
+// TOC the control is a back to top, so it is an anchor, for the reason
+// PostToc.astro gives: it jumps to the top before any script has run.
+const Control = withToc ? "button" : "a";
 ---
 
 <div id="post-fab" class="post-fab" data-pagefind-ignore>
-  <button
-    type="button"
+  <Control
     class="post-fab-btn"
     aria-label={withToc ? t.post.tableOfContents : t.post.backToTop}
+    type={withToc ? "button" : undefined}
     popovertarget={withToc ? "toc-popover" : undefined}
     data-has-toc={withToc ? "" : undefined}
+    href={withToc ? undefined : "#top"}
+    data-back-to-top={withToc ? undefined : ""}
   >
     <span class="post-fab-progress" aria-hidden="true"></span>
     {
@@ -33,7 +42,7 @@ const items = withToc ? tocItems(headings) : [];
       )
     }
     <IconArrowNarrowUp class="post-fab-icon-top size-6" aria-hidden="true" />
-  </button>
+  </Control>
 </div>
 
 {
@@ -44,10 +53,10 @@ const items = withToc ? tocItems(headings) : [];
           {t.post.tableOfContents}
         </h2>
         <TocList {items} />
-        <button type="button" class="toc-back-to-top" data-back-to-top>
+        <a href="#top" class="toc-back-to-top" data-back-to-top>
           <IconArrowNarrowUp class="size-4" aria-hidden="true" />
           {t.post.backToTop}
-        </button>
+        </a>
       </nav>
     </div>
   )
@@ -62,35 +71,25 @@ const items = withToc ? tocItems(headings) : [];
 
     const root = document.documentElement;
     const fab = document.getElementById("post-fab");
-    const button = fab?.querySelector<HTMLButtonElement>("button");
+    const control = fab?.querySelector<HTMLElement>(".post-fab-btn");
     const progress = fab?.querySelector<HTMLElement>(".post-fab-progress");
     const popover = document.getElementById("toc-popover");
     const sideToc = document.querySelector<HTMLElement>(".toc-side > nav");
-    if (!fab || !button || !progress) return;
+    if (!fab || !control || !progress) return;
 
-    const scrollToTop = () => {
-      root.scrollTop = 0;
-      document.body.scrollTop = 0;
-    };
-    const opensToc = button.hasAttribute("data-has-toc");
-
-    const onButtonClick = () => {
-      if (!opensToc) scrollToTop();
-    };
+    const opensToc = control.hasAttribute("data-has-toc");
 
     const closePopover = () => {
       if (popover?.hidePopover && popover.matches(":popover-open")) {
         popover.hidePopover();
       }
     };
+    // Clicking an entry means the reader is done with the list. The back to top
+    // under it is an anchor too, so this closes the popover for it as well, and
+    // src/scripts/backToTop.ts is what actually scrolls.
     const onDocClick = (e: Event) => {
       const target = e.target as Element;
-      if (target.closest(".toc-popover [data-back-to-top]")) {
-        scrollToTop();
-        closePopover();
-      } else if (target.closest(".toc-popover a")) {
-        closePopover();
-      }
+      if (target.closest(".toc-popover a")) closePopover();
     };
 
     // The scroll spy can't scroll a hidden popover, so catch up on open.
@@ -127,7 +126,6 @@ const items = withToc ? tocItems(headings) : [];
       if (!frame) frame = requestAnimationFrame(update);
     };
 
-    button.addEventListener("click", onButtonClick);
     document.addEventListener("click", onDocClick);
     popover?.addEventListener("toggle", onToggle);
     addEventListener("scroll", schedule, { passive: true });
@@ -135,7 +133,6 @@ const items = withToc ? tocItems(headings) : [];
     update();
 
     cleanup = () => {
-      button.removeEventListener("click", onButtonClick);
       document.removeEventListener("click", onDocClick);
       popover?.removeEventListener("toggle", onToggle);
       removeEventListener("scroll", schedule);
@@ -180,6 +177,8 @@ const items = withToc ? tocItems(headings) : [];
     border: 2px solid transparent;
     background: var(--color-background) padding-box;
     color: var(--color-foreground);
+    /* Without a TOC the control is an anchor, and prose underlines those. */
+    text-decoration: none;
     box-shadow:
       0 10px 15px -3px rgb(0 0 0 / 0.15),
       0 4px 6px -4px rgb(0 0 0 / 0.15);
