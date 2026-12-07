@@ -4,6 +4,7 @@ import IconFile from "@/assets/icons/folders/file.svg";
 import IconFlask from "@/assets/icons/folders/flask.svg";
 import IconFolder from "@/assets/icons/folders/folder.svg";
 import IconPen from "@/assets/icons/folders/pen.svg";
+import IconPdf from "@/assets/icons/folders/pdf.svg";
 import config from "@/config";
 
 // The listing spans every folder of the content tree, so each entry shows what
@@ -24,6 +25,7 @@ const icons: Record<string, typeof IconFile> = {
   flask: IconFlask,
   folder: IconFolder,
   pen: IconPen,
+  pdf: IconPdf,
 };
 
 const { icons: configured, defaultIcon } = config.folders;

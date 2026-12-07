@@ -23,7 +23,7 @@ export default defineAstroPaperConfig({
       post: "pen",
       patent: "bulb",
       project: "folder",
-      pdf: "file",
+      pdf: "pdf",
       rnd: "flask",
     },
   },
