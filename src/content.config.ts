@@ -51,6 +51,22 @@ const posts = defineCollection({
     // `view: grid` marks a hub document: its child documents are listed under it
     // (Jekyll: `entries_layout: grid`). See src/custom/HubList.astro.
     view: z.string().optional(),
+    // The filing record of a patent document, rendered by src/custom/PatentMeta.astro
+    // in place of the table the Jekyll corpus held in the document body. Only
+    // `patents/` documents carry it, and the /patents hub itself does not, so it
+    // is optional. `published` is the application-publication date a pending
+    // filing has instead of a grant date.
+    patent: z
+      .object({
+        id: z.string(),
+        url: z.string().optional(),
+        status: z.enum(["granted", "pending", "rejected"]),
+        submitted: z.coerce.date(),
+        granted: z.coerce.date().optional(),
+        published: z.coerce.date().optional(),
+        authorship: z.string(),
+      })
+      .optional(),
     // An empty value means "not set", so the site timezone applies.
     timezone: z
       .string()

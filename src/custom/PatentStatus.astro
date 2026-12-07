@@ -1,0 +1,55 @@
+---
+import IconGranted from "@/assets/icons/patents/status-granted.svg";
+import IconPending from "@/assets/icons/patents/status-pending.svg";
+import IconRejected from "@/assets/icons/patents/status-rejected.svg";
+import type { PatentStatus } from "@/custom/docs";
+
+// How far a patent got, as an icon: green once the office granted it, amber
+// while the application is still under examination, red when it was refused.
+// The same icon marks the status in a patent's own fact table and in the
+// listings that show it, so the wording and the colour live only here.
+type Props = {
+  status: PatentStatus;
+  /** Whether the word is printed next to the icon, as it is in the fact table.
+   * A bare icon has to name itself to screen readers; one already labelled must
+   * not say the same word twice. */
+  withText?: boolean;
+  class?: string;
+};
+
+const { status, withText = false, class: className } = Astro.props;
+
+const statuses: Record<
+  PatentStatus,
+  { Icon: typeof IconGranted; label: string; color: string }
+> = {
+  granted: {
+    Icon: IconGranted,
+    label: "Granted",
+    color: "text-green-600 dark:text-green-400",
+  },
+  pending: {
+    Icon: IconPending,
+    label: "Pending",
+    color: "text-amber-600 dark:text-amber-400",
+  },
+  rejected: {
+    Icon: IconRejected,
+    label: "Rejected",
+    color: "text-red-600 dark:text-red-400",
+  },
+};
+
+const { Icon, label, color } = statuses[status];
+---
+
+<span
+  class:list={["inline-flex shrink-0 items-center", color, className]}
+  title={withText ? undefined : label}
+  aria-hidden={withText ? "true" : undefined}
+>
+  <Icon aria-hidden="true" class="size-4" />
+  {
+    !withText && <span class="sr-only">{label}</span>
+  }
+</span>

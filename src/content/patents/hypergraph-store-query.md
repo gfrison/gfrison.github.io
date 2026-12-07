@@ -9,11 +9,14 @@ tags:
 - programming
 type: patent
 ogImage: /assets/patents/hypergraph-store-query.jpeg
+patent:
+  id: 12,711,106
+  status: granted
+  url: /assets/patents/US12711106.pdf
+  submitted: 2024-12-07
+  granted: 2026-08-18
+  authorship: 100%
 ---
-| Id                                                                | Status    | Submission Date | Grant Date  | Authorship      |
-|---|---|---|---|---|
-| [12,711,106](/assets/patents/US12711106.pdf) | Granted |07 Dec 2024 | 18 Aug 2026 | 100% |
-
 
 Accessing data efficiently for analytics is an tacit requirement for any data service and it is critical for data-intensive applications. Graphs are a particular type of data representation on which single nodes - the minimal unit of manageable information - are connected with others through relations. Relations - or edges - in graphs may connect two nodes, or may connect a multitude of nodes. In the latter case, they are called _hyper_-edges.
 

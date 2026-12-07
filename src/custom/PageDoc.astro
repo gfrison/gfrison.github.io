@@ -6,6 +6,7 @@ import Breadcrumb from "@/custom/DocBreadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import HubList from "@/custom/HubList.astro";
+import PatentMeta from "@/custom/PatentMeta.astro";
 import PdfViewer from "@/custom/PdfViewer.astro";
 import PostToc from "./post/_components/PostToc.astro";
 import BackToTopButton from "./post/_components/BackToTopButton.astro";
@@ -53,6 +54,7 @@ const subtitle = description === title ? undefined : description;
       ) : (
         <>
           <div id="article" class="post-body">
+            {doc.data.patent && <PatentMeta patent={doc.data.patent} />}
             <PostToc headings={tocHeadings} />
             <Content />
           </div>

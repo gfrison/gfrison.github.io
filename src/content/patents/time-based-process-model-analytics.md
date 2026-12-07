@@ -8,10 +8,14 @@ tags:
 - logic programming
 type: patent
 ogImage: /assets/images/system-dynamics.jpg
+patent:
+  id: 18/078,558
+  status: granted
+  url: https://patentcenter.uspto.gov/applications/18078558
+  submitted: 2022-09-12
+  granted: 2024-12-26
+  authorship: 100%
 ---
-| Id                                                                | Status    | Submission Date | Grant Date  | Authorship      |
-|---|---|---|---|---|
-| [18/078,558](https://patentcenter.uspto.gov/applications/18078558) | Granted | 12 Sep 2022 | 26 Dec 2024 | 100% |
 
 Process modeling may be used to enhance the robustness and resilience of  processes to unfavorable events, and to improve forecasts. Modeling complex processes may involve representing and evaluating long chains of time-dependent data values that depend on one another, for example, as cause-and-effect. Therefore, it is desirable for enterprises to model various complex business/technical processes.
 

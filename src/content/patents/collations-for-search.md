@@ -6,10 +6,14 @@ last_modified_at: 2024-06-05T12:00:00Z
 tags:
 - others
 type: patent
+patent:
+  id: US11080288B2
+  status: granted
+  url: https://patents.google.com/patent/US11080288B2
+  submitted: 2019-09-26
+  granted: 2021-08-03
+  authorship: 100%
 ---
-| Id                                                             | Status | Submission Date | Activation Date   | Authorship      |
-|---|---|---|---|---|
-| [US11080288B2](https://patents.google.com/patent/US11080288B2) | Active | 26 Sep 2019 | 03 Aug 2021 | 100% |
 
 Chatbots are appointed to return informations from queries or accomplish specific tasks by means of natural language. Conversational commerce apps answer from a wide variety of query types, both very detailed or generic:
 

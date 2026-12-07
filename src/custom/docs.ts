@@ -32,6 +32,16 @@ export function isPosting(doc: Doc): doc is Posting {
 }
 
 /**
+ * The filing record of a patent document (the `patent` frontmatter field), or
+ * undefined for every other document — including the `/patents` hub, which
+ * aggregates patents without being one.
+ */
+export type Patent = NonNullable<Doc["data"]["patent"]>;
+
+/** How far a patent got: `granted`, `pending` or `rejected`. */
+export type PatentStatus = Patent["status"];
+
+/**
  * A neighbour of a posting in prev/next navigation, or null at either end of
  * the list. `src/custom/post/_components/AdjacentPostNav.astro` draws it.
  */

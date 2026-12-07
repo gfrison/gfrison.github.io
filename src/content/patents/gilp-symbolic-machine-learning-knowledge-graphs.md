@@ -8,10 +8,14 @@ tags:
 - ILP
 type: patent
 ogImage: /assets/images/gilp.png
+patent:
+  id: US17/546,450
+  status: granted
+  url: https://patents.google.com/patent/US20230153296A1
+  submitted: 2021-09-12
+  granted: 2023-12-12
+  authorship: 100%
 ---
-| Id                                                                | Status    | Submission Date | Grant Date  | Authorship      |
-|---|---|---|---|---|
-| [US17/546,450](https://patents.google.com/patent/US20230153296A1) | Granted | 12 Sep 2021 | 12 Dec 2023 | 100% |
 
 [Inductive Logic Programming](https://en.wikipedia.org/wiki/Inductive_logic_programming) (ILP) is a branch of machine learning (ML) that describe a family of algorithms for generating programs intended to return a given set of expected results. 
 GILP is an meta-rules ILP based method specifically optimized for minimizing remote queries on a graph database where information is stored.

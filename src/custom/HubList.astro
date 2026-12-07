@@ -1,5 +1,6 @@
 ---
 import Datetime from "@/components/Datetime.astro";
+import PatentStatus from "@/custom/PatentStatus.astro";
 import { creationDate, docUrl, type Doc } from "@/custom/docs";
 import { toTransitionName } from "@/utils/toTransitionName";
 
@@ -26,7 +27,17 @@ const { children } = Astro.props;
                 {child.data.title}
               </a>
             </h2>
-            {date && <Datetime pubDatetime={date} size="sm" />}
+            {
+              date && (
+                <div class="flex items-center gap-x-2">
+                  {/* A patent's line leads with how far it got, before its date. */}
+                  {child.data.patent && (
+                    <PatentStatus status={child.data.patent.status} />
+                  )}
+                  <Datetime pubDatetime={date} size="sm" />
+                </div>
+              )
+            }
             <p class="mt-1">{child.data.description}</p>
           </li>
         );

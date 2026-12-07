@@ -11,10 +11,12 @@ tags:
 - combinatorial problems
 type: patent
 ogImage: /assets/patents/kubrick-combinatorics/main.png
+patent:
+  id: 19/365,428
+  status: pending
+  submitted: 2025-10-22
+  authorship: 100%
 ---
-| Id                                                                | Status    | Submission Date | Grant Date  | Authorship      |
-|---|---|---|---|---|
-| 19/365,428 | Pending | 22 Oct 2025 |  | 100% |
 
 The term combinatorial problems refer to a broad range of problem classes that involve finding a solution from a finite set of possibilities. Each solution is distinct and countable, as they exist within a discrete solution space. 
 

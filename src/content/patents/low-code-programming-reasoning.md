@@ -8,10 +8,14 @@ tags:
 - logic programming
 type: patent
 ogImage: /assets/images/low-code-programming-reasoning.webp
+patent:
+  id: US18/078,566
+  status: pending
+  url: https://patents.google.com/patent/US20240193164A1
+  submitted: 2022-09-12
+  published: 2024-06-13
+  authorship: 100%
 ---
-| Id                                                                | Status    | Submission Date | Publish Date  | Authorship      |
-|---|---|---|---|---|
-| [US18/078,566](https://patents.google.com/patent/US20240193164A1) | Pending | 12 Sep 2022 | 13 Jun 2024 | 100% |
 
 Business processes are typically encoded in software through several phases: functional analysis, architectural design, software implementation, and quality checking. Each phase involves distinct roles and expertise. When small teams with limited technical skills need to implement a simple workflow or update an existing one, they often rely on external developers, leading to increased costs and delays.
 <figure style="width: 30%; display: block; margin-left: auto; margin-right: auto">

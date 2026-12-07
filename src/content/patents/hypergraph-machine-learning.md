@@ -9,10 +9,14 @@ tags:
 - machine learning
 type: patent
 ogImage: /assets/patents/hypergraph-machine-learning/main.jpeg
+patent:
+  id: 18/492,418
+  status: granted
+  url: https://patents.google.com/patent/US12386818B2/
+  submitted: 2023-10-23
+  granted: 2025-08-12
+  authorship: 100%
 ---
-| Id                                                                | Status    | Submission Date | Grant Date  | Authorship      |
-|---|---|---|---|---|
-| [18/492,418](https://patents.google.com/patent/US12386818B2/) | Granted | 23 Oct 2023 | 12 Aug 2025 | 100% |
 
 Imagine having an enormous collection of interconnected facts, like a knowledge graph. Now, imagine you want to find very specific patterns within this data. Not just simple searches, but complex relationships. The challenge is, how do you tell a computer exactly what to look for without writing incredibly complicated instructions every single time?
 

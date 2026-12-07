@@ -6,10 +6,14 @@ tags:
 - NLP
 - Neural Networks
 type: patent
+patent:
+  id: US20190278845A1
+  status: granted
+  url: https://patents.google.com/patent/US20190278845A1
+  submitted: 2018-03-06
+  granted: 2021-10-19
+  authorship: 100%
 ---
-| Id                                                                   | Status  | Submission Date | Activation Date   | Authorship      |
-|---|---|---|---|---|
-| [US20190278845A1](https://patents.google.com/patent/US20190278845A1) | Granted | 06 Mar 2018 | 19 Oct 2021 | 100% |
 
 A bit surprised for having this invention granted in a exploding sector like the one of natural language processing. The 2017, when I [implemented this idea](/2018/03/14/stochastic-conversational-workflows), was still a _golden age_ for [NLP](/tags/nlp), where was possible for non-specialists like me, to have some breakthroughs via new applications of neural networks.
 

@@ -1,0 +1,111 @@
+---
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import PatentStatus from "@/custom/PatentStatus.astro";
+import config from "@/config";
+import { resolveTimezone } from "@/utils/resolveTimezone";
+import type { Patent } from "@/custom/docs";
+
+// The filing record of a patent, as the table the Jekyll corpus wrote by hand:
+// one header row, one value row. Below the small-screen breakpoint there is no
+// room for five columns, so the header row is dropped and each value moves onto
+// its own line, preceded by the label it had as a column.
+type Props = {
+  patent: Patent;
+};
+
+const { patent } = Astro.props;
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+// The byline's formatter (src/components/Datetime.astro) without the comma: the
+// columns are narrow. A date the office has not reached yet prints as a dash.
+const format = (date: Date | undefined) =>
+  date
+    ? dayjs(date).tz(resolveTimezone(config.site.timezone)).format("D MMM YYYY")
+    : "—";
+
+// A granted patent is dated by its grant; a pending application, by the day its
+// application was published instead, and the column says which of the two it is.
+const decision = patent.granted ?? patent.published;
+const decisionLabel = patent.granted ? "Grant Date" : "Publication Date";
+---
+
+<table class="patent-meta">
+  <thead>
+    <tr>
+      <th scope="col">ID</th>
+      <th scope="col">Status</th>
+      <th scope="col">Submission Date</th>
+      <th scope="col">{decisionLabel}</th>
+      <th scope="col">Authorship</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td data-label="ID">
+        {
+          patent.url ? (
+            <a href={patent.url} rel="external">
+              {patent.id}
+            </a>
+          ) : (
+            patent.id
+          )
+        }
+      </td>
+      <td data-label="Status">
+        <span class="inline-flex items-center gap-x-1.5">
+          <PatentStatus status={patent.status} withText />
+          <span class="capitalize">{patent.status}</span>
+        </span>
+      </td>
+      <td data-label="Submission Date">{format(patent.submitted)}</td>
+      <td data-label={decisionLabel}>{format(decision)}</td>
+      <td data-label="Authorship">{patent.authorship}</td>
+    </tr>
+  </tbody>
+</table>
+
+<style>
+  /* Below Tailwind's `sm`, the table becomes a list of label/value lines. */
+  @media (max-width: 39.99rem) {
+    .patent-meta,
+    .patent-meta tbody,
+    .patent-meta tr {
+      display: block;
+    }
+
+    /* Every value now carries its own label, so the header row only repeats it. */
+    .patent-meta thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .patent-meta td {
+      display: grid;
+      grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+      gap: 0.75rem;
+      border-block: 0;
+      border-inline: 0;
+      border-bottom: 1px dashed var(--color-border);
+      padding: 0.375rem 0;
+      text-align: left;
+    }
+
+    .patent-meta td:last-child {
+      border-bottom: 0;
+    }
+
+    .patent-meta td::before {
+      content: attr(data-label);
+      color: var(--color-muted-foreground);
+    }
+  }
+</style>
