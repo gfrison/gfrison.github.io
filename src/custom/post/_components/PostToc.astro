@@ -114,6 +114,9 @@ const items = tocItems(headings);
     };
   }
 
+  // A script loader can run this module after the first astro:page-load, so a
+  // listener alone would never fire. Init now; the event re-inits after a swap.
+  initToc();
   document.addEventListener("astro:page-load", initToc);
   document.addEventListener("astro:before-swap", () => cleanup?.());
 </script>

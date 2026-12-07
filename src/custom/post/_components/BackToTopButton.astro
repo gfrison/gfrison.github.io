@@ -144,6 +144,8 @@ const items = withToc ? tocItems(headings) : [];
     };
   }
 
+  // Same as PostToc.astro: init now, in case astro:page-load already passed.
+  initPostFab();
   document.addEventListener("astro:page-load", initPostFab);
   document.addEventListener("astro:before-swap", () => cleanup?.());
 </script>
