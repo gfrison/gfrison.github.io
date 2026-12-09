@@ -58,26 +58,26 @@ const isActive = (path: string) => {
       id="nav-menu"
       class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"
     >
-      <!-- A native disclosure, not a script-driven one: the production CDN parks
-           the page's own scripts until after `window.load`, so a menu that needs
-           one is dead exactly when a phone user reaches for it. `details` opens on
-           the first tap whatever the scripts are doing.
-
-           The list deliberately sits outside the disclosure rather than inside it.
-           A closed `details` hides its content through `::details-content`, which
-           the page cannot undo from the outside on older Safari, and forcing it
-           back open is what made the menu stick shut. Outside, the list is just an
-           element that `hidden` hides and the rule below shows. -->
-      <details id="menu-details" class="group self-end sm:hidden">
-        <summary
-          id="menu-btn"
-          class="focus-outline list-none cursor-pointer p-2"
-          aria-label={t.a11y.openMenu}
-        >
-          <IconMenuDeep class="group-open:hidden" />
-          <IconX id="close-icon" class="hidden group-open:block" />
-        </summary>
-      </details>
+      <!-- A checkbox and its label: the oldest CSS-only toggle there is. The
+           production CDN parks the page's own scripts until after `window.load`,
+           so the menu cannot need one, and iPhone Safari cannot be asked to
+           invalidate a selector on every tap. `:checked` plus a sibling
+           combinator is the one state every engine has always got right; the
+           rules in global.css do the showing and the icon swap. -->
+      <input
+        type="checkbox"
+        id="menu-toggle"
+        class="sr-only sm:hidden"
+        aria-label={t.a11y.openMenu}
+      />
+      <label
+        for="menu-toggle"
+        id="menu-btn"
+        class="focus-outline self-end cursor-pointer p-2 sm:hidden"
+      >
+        <IconMenuDeep class="menu-icon" />
+        <IconX id="close-icon" class="hidden" />
+      </label>
       <ul
         id="menu-items"
         class="[&>li>a]:hover:text-accent mt-4 hidden w-44 grid-cols-2 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0 sm:[&>li]:h-8 [&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium sm:[&>li>a]:px-2 sm:[&>li>a]:py-1"

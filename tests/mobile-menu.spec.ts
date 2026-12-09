@@ -63,9 +63,9 @@ for (const link of MENU_LINKS) {
 test("the menu opens and closes on every tap, not just the first", async ({ page }) => {
   await page.goto("/");
 
-  // The second open used to stick: the list sat inside the disclosure, so closing
-  // it put the items behind a `::details-content` box the page could not lift on
-  // every engine. Three full cycles, checked at each step.
+  // The iPhone report was that the menu stopped answering after a few taps.
+  // Every step of a cycle is checked, so a toggle that desyncs from what it
+  // shows is caught at the tap where it happens.
   for (let cycle = 1; cycle <= 3; cycle++) {
     await menuButton(page).tap();
     await expect(menu(page), `cycle ${cycle}: open`).toBeVisible();
@@ -77,6 +77,27 @@ test("the menu opens and closes on every tap, not just the first", async ({ page
     await expect(menu(page), `cycle ${cycle}: close`).toBeHidden();
     await expect(page.locator("#menu-btn svg").first()).toBeVisible();
     await expect(page.locator("#close-icon")).toBeHidden();
+  }
+});
+
+test("the menu stays usable across repeated opens and navigations", async ({ page }) => {
+  await page.goto("/");
+
+  // Opening the menu, following a link, and doing it again is what a phone user
+  // does; the menu has to come back every time, on every page.
+  for (let round = 0; round < 3; round++) {
+    for (const href of ["/cv", "/patents"]) {
+      for (let i = 0; i < 2; i++) {
+        await menuButton(page).tap();
+        await expect(menu(page), `round ${round} ${href} open ${i}`).toBeVisible();
+        await menuButton(page).tap();
+        await expect(menu(page), `round ${round} ${href} close ${i}`).toBeHidden();
+      }
+
+      await menuButton(page).tap();
+      await page.locator(`#menu-items a[href="${href}"]`).tap();
+      await expect(page).toHaveURL(`${ORIGIN}${href}`);
+    }
   }
 });
 

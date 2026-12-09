@@ -35,25 +35,30 @@
   @apply underline decoration-wavy decoration-2 underline-offset-8;
 }
 
-/* The mobile menu toggle is a `summary`, and an unmarked one is what the header
-   wants. `list-none` covers current engines; the pseudo-element is what older
-   Safari builds draw the disclosure triangle with. */
-#menu-btn::-webkit-details-marker {
+/* The mobile menu is a checkbox and a label. The state it depends on is
+   `:checked`, reached with a sibling combinator, which every engine has
+   invalidated correctly since forever. There is no `details` to keep in sync and
+   no `:has()` to recompute after a client-side navigation, which is where iPhone
+   Safari was losing the menu. */
+#menu-toggle:checked ~ #menu-btn .menu-icon {
   display: none;
 }
 
-/* The mobile menu list lives outside the disclosure, so opening the menu is a
-   plain show, not a fight with `details`. `:has()` is the only thing looking at
-   the open state, and it reaches back to Safari 15.4; on desktop the toggle is
-   hidden and the list is always shown, so the open state must not win there. */
-#nav-menu:has(#menu-details[open]) #menu-items {
-  display: grid;
+#menu-toggle:checked ~ #menu-btn #close-icon {
+  display: block;
 }
 
-@media (min-width: 640px) {
-  #nav-menu:has(#menu-details[open]) #menu-items {
-    display: flex;
+@media (max-width: 639.98px) {
+  #menu-toggle:checked ~ #menu-items {
+    display: grid;
   }
+}
+
+/* A tap on the toggle or a link is a tap, not half of a double-tap-to-zoom. */
+#nav-menu,
+#nav-menu a,
+#nav-menu label {
+  touch-action: manipulation;
 }
 
 :target {
