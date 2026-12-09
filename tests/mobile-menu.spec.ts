@@ -60,6 +60,43 @@ for (const link of MENU_LINKS) {
   });
 }
 
+test("the menu opens and closes on every tap, not just the first", async ({ page }) => {
+  await page.goto("/");
+
+  // The second open used to stick: the list sat inside the disclosure, so closing
+  // it put the items behind a `::details-content` box the page could not lift on
+  // every engine. Three full cycles, checked at each step.
+  for (let cycle = 1; cycle <= 3; cycle++) {
+    await menuButton(page).tap();
+    await expect(menu(page), `cycle ${cycle}: open`).toBeVisible();
+    await expect(menu(page)).toHaveCSS("display", "grid");
+    await expect(page.locator("#menu-btn svg").first()).toBeHidden();
+    await expect(page.locator("#close-icon")).toBeVisible();
+
+    await menuButton(page).tap();
+    await expect(menu(page), `cycle ${cycle}: close`).toBeHidden();
+    await expect(page.locator("#menu-btn svg").first()).toBeVisible();
+    await expect(page.locator("#close-icon")).toBeHidden();
+  }
+});
+
+test("the menu still opens after navigating away and back", async ({ page }) => {
+  await page.goto("/");
+  await menuButton(page).tap();
+  await page.locator('#menu-items a[href="/patents"]').tap();
+  await expect(page).toHaveURL(`${ORIGIN}/patents`);
+
+  await page.goBack();
+  await expect(page).toHaveURL(`${ORIGIN}/`);
+
+  for (const where of ["the post page", "after going back"]) {
+    await menuButton(page).tap();
+    await expect(menu(page), `menu on ${where}`).toBeVisible();
+    await menuButton(page).tap();
+    await expect(menu(page), `menu closed on ${where}`).toBeHidden();
+  }
+});
+
 test("the menu opens before the page's own scripts have run", async ({ page }) => {
   await page.goto(`${CDN}/`, { waitUntil: "commit" });
   await menuButton(page).waitFor({ state: "visible" });

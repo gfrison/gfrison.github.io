@@ -42,20 +42,17 @@
   display: none;
 }
 
-/* A `details` keeps everything but its summary in a `::details-content` box, and
-   hides that box while the disclosure is closed. Two things follow. An open menu
-   has to hand the box back to the header's flex layout, or the menu items land in
-   a wrapper and lose their centring. And on desktop the menu is always on screen
-   with the toggle hidden, so the closed disclosure must not hide anything: no rule
-   on the list itself reaches past the box, only this one does. */
-#menu-details[open]::details-content {
-  display: contents;
+/* The mobile menu list lives outside the disclosure, so opening the menu is a
+   plain show, not a fight with `details`. `:has()` is the only thing looking at
+   the open state, and it reaches back to Safari 15.4; on desktop the toggle is
+   hidden and the list is always shown, so the open state must not win there. */
+#nav-menu:has(#menu-details[open]) #menu-items {
+  display: grid;
 }
 
 @media (min-width: 640px) {
-  #menu-details::details-content {
-    display: contents;
-    content-visibility: visible;
+  #nav-menu:has(#menu-details[open]) #menu-items {
+    display: flex;
   }
 }
 
