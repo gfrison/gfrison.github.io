@@ -1,0 +1,105 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * The mobile header menu, on a phone-sized viewport.
+ *
+ * Below the `sm` breakpoint the nav links live only inside the menu, so the menu
+ * is the one way to reach CV, Patents, Kubrick and Photos on a phone. Production
+ * puts Cloudflare Rocket Loader in front of the site, which parks every script of
+ * the page and replays them only after `window.load`. A menu that needs one of
+ * those scripts is therefore dead from the first paint until well after the page
+ * looks ready — which is exactly what an iPhone user taps into.
+ *
+ * So the menu has to open without the page's own JavaScript.
+ */
+const ORIGIN = "http://127.0.0.1:4321";
+const CDN = "http://127.0.0.1:4322";
+
+const MENU_LINKS = [
+  { label: "CV", href: "/cv" },
+  { label: "Patents", href: "/patents" },
+  { label: "Kubrick", href: "/kubrick" },
+  { label: "Photos", href: "/photos" },
+];
+
+const menu = (page: import("@playwright/test").Page) => page.locator("#menu-items");
+const menuButton = (page: import("@playwright/test").Page) => page.locator("#menu-btn");
+
+test("the menu opens on tap", async ({ page }) => {
+  await page.goto("/");
+  await expect(menu(page)).toBeHidden();
+
+  await menuButton(page).tap();
+  await expect(menu(page)).toBeVisible();
+});
+
+test("an open menu looks the way it always did", async ({ page }) => {
+  await page.goto("/");
+  await menuButton(page).tap();
+
+  // The list is a centred two-column grid, and the toggle has swapped the hamburger
+  // for the close icon. Both were the script's job before the menu was a `details`.
+  const list = menu(page);
+  await expect(list).toHaveCSS("display", "grid");
+  const box = (await list.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(Math.round(box.x)).toBe(Math.round((viewport.width - box.width) / 2));
+
+  const icons = await page.locator("#menu-btn svg").evaluateAll(nodes =>
+    nodes.map(node => getComputedStyle(node).display)
+  );
+  expect(icons).toEqual(["none", "block"]);
+});
+
+for (const link of MENU_LINKS) {
+  test(`the ${link.label} menu link navigates`, async ({ page }) => {
+    await page.goto("/");
+    await menuButton(page).tap();
+    await page.locator(`#menu-items a[href="${link.href}"]`).tap();
+    await expect(page).toHaveURL(`${ORIGIN}${link.href}`);
+  });
+}
+
+test("the menu opens before the page's own scripts have run", async ({ page }) => {
+  await page.goto(`${CDN}/`, { waitUntil: "commit" });
+  await menuButton(page).waitFor({ state: "visible" });
+
+  await menuButton(page).tap();
+  await expect(menu(page)).toBeVisible();
+
+  // Proof that the menu did this without help from the page's scripts: under the
+  // deferring CDN they are still parked at this point.
+  expect(
+    await page.evaluate(
+      () => document.querySelectorAll('script[type="text/x-rocket-loader"]').length
+    )
+  ).toBeGreaterThan(0);
+});
+
+test("every menu link navigates before the page's own scripts have run", async ({
+  page,
+}) => {
+  for (const link of MENU_LINKS) {
+    await page.goto(`${CDN}/`, { waitUntil: "commit" });
+    await menuButton(page).waitFor({ state: "visible" });
+    await menuButton(page).tap();
+    await page.locator(`#menu-items a[href="${link.href}"]`).tap();
+    await expect(page).toHaveURL(`${CDN}${link.href}`);
+  }
+});
+
+test("the menu works with JavaScript turned off", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+
+  await page.goto("/");
+  await expect(menu(page)).toBeHidden();
+
+  await menuButton(page).tap();
+  await expect(menu(page)).toBeVisible();
+
+  await page.locator('#menu-items a[href="/kubrick"]').tap();
+  await expect(page).toHaveURL(`${ORIGIN}/kubrick`);
+
+  await context.close();
+});

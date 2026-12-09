@@ -11,6 +11,8 @@
     "preview": "astro preview",
     "sync": "astro sync",
     "astro": "astro",
+    "test": "playwright test",
+    "test:build": "astro build && playwright test",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
     "lint": "eslint ."
@@ -38,6 +40,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@pagefind/default-ui": "^1.6.0",
+    "@playwright/test": "^1.65.2",
     "@shikijs/transformers": "^4.6.0",
     "@tailwindcss/typography": "^0.5.20",
     "@types/lodash.kebabcase": "^4.1.9",

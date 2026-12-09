@@ -35,6 +35,30 @@
   @apply underline decoration-wavy decoration-2 underline-offset-8;
 }
 
+/* The mobile menu toggle is a `summary`, and an unmarked one is what the header
+   wants. `list-none` covers current engines; the pseudo-element is what older
+   Safari builds draw the disclosure triangle with. */
+#menu-btn::-webkit-details-marker {
+  display: none;
+}
+
+/* A `details` keeps everything but its summary in a `::details-content` box, and
+   hides that box while the disclosure is closed. Two things follow. An open menu
+   has to hand the box back to the header's flex layout, or the menu items land in
+   a wrapper and lose their centring. And on desktop the menu is always on screen
+   with the toggle hidden, so the closed disclosure must not hide anything: no rule
+   on the list itself reaches past the box, only this one does. */
+#menu-details[open]::details-content {
+  display: contents;
+}
+
+@media (min-width: 640px) {
+  #menu-details::details-content {
+    display: contents;
+    content-visibility: visible;
+  }
+}
+
 :target {
   scroll-margin-block: 1rem;
 }
