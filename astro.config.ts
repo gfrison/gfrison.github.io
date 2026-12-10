@@ -48,9 +48,10 @@ export default defineConfig({
     mdx(),
     sitemap({
       customPages: sitemapCustomPages,
-      // MIGRATION (T8): `redirects.json` holds old Jekyll addresses that are
-      // answered by a meta-refresh stub. A stub is not content: only its target
-      // belongs to the sitemap, as it was on the Jekyll site.
+      // MIGRATION (T8): `redirects.json` holds old addresses — Jekyll-era ones,
+      // the photos app's root-level album spellings, retired infrastructure URLs —
+      // that are answered by a meta-refresh stub. A stub is not content: only its
+      // target belongs to the sitemap, as it was on the Jekyll site.
       //
       // A `pageN` page is one page of a listing whose folder is already in the
       // sitemap, so the pagination pages stay out of it too.

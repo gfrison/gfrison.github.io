@@ -272,10 +272,14 @@ export async function getListingDocs(): Promise<Doc[]> {
 }
 
 /**
- * Old addresses the site must keep answering, from `redirects.json` (written by
- * tools/jekyll2astro.py): the Jekyll `redirect_from` frontmatter, the retired
- * category archive and the old paginated home pages. Each becomes a
- * meta-refresh stub page, which is what GitHub Pages served before.
+ * Old addresses the site must keep answering, from `redirects.json`: the
+ * Jekyll `redirect_from` frontmatter, the retired category archive and the
+ * old paginated home pages (the migration's own list), plus the addresses
+ * Google's coverage report kept flagging as 404: the photos app's albums at
+ * their old root-level spellings and the home pagination past the last
+ * listing page. Each becomes a meta-refresh stub page, which is what GitHub
+ * Pages served before. The /feed.xml and /sitemap.xml stubs live in
+ * `public/` instead, as literal files answering those exact addresses.
  */
 export function redirectPaths(): Array<{ from: string; to: string }> {
   return Object.entries(redirects as Record<string, string>)
