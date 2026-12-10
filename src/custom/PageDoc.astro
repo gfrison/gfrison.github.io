@@ -47,7 +47,7 @@ const subtitle = description === title ? undefined : description;
 
   <Breadcrumb doc={doc} />
 
-  <Main pageTitle={title} pageDesc={subtitle} class="app-prose">
+  <Main pageTitle={title} pageDesc={subtitle} class="app-prose" pagefindBody>
     {
       pdf ? (
         <PdfViewer src={pdf} title={title} />

@@ -60,7 +60,12 @@ const sections = [
 
   <Breadcrumb />
 
-  <Main pageTitle={title} pageDesc={description} class="app-prose">
+  <Main
+    pageTitle={title}
+    pageDesc={description}
+    class="app-prose"
+    pagefindBody
+  >
     <p>
       {config.site.title} is where {config.site.author} keeps notes on machine
       learning, natural language processing, search, music and the occasional

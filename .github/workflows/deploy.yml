@@ -45,6 +45,15 @@ jobs:
       - name: "🚀 Build the site"
         run: pnpm run build
 
+      # The suite runs against the dist this job just built (search included:
+      # the Pagefind index only exists after the full build). A red suite
+      # stops the artifact upload, so nothing broken reaches Pages.
+      - name: "🎭 Install the test browser"
+        run: pnpm exec playwright install --with-deps webkit
+
+      - name: "🧪 Run the test suite"
+        run: pnpm test
+
       - name: "📤 Upload the build output"
         uses: actions/upload-pages-artifact@v5
         with:

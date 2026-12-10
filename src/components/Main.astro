@@ -6,9 +6,18 @@ type Props = {
   pageTitle: string | [string, string];
   pageDesc?: string;
   class?: string;
+  /**
+   * Put `data-pagefind-body` on the `<main>` so Pagefind indexes this page's
+   * content. Once any page of the site carries the attribute, Pagefind skips
+   * every page without it — so document pages must all opt in (postings do
+   * it in PostDoc.astro, page documents pass the flag in PageDoc.astro) or
+   * they silently drop out of the search index. Listings, tag and archive
+   * pages must *not* set it: they are navigation, not content.
+   */
+  pagefindBody?: boolean;
 };
 
-const { pageTitle, pageDesc, class: className } = Astro.props;
+const { pageTitle, pageDesc, class: className, pagefindBody } = Astro.props;
 
 // `pageDesc` is optional: a listing page has no description, and an empty
 // paragraph would only add space under the heading.
@@ -21,6 +30,7 @@ const backUrl = config.features.showBackButton
 
 <main
   data-backUrl={backUrl}
+  data-pagefind-body={pagefindBody ? "" : undefined}
   id="main-content"
   class:list={["app-layout pb-4", className]}
 >

@@ -36,6 +36,10 @@ const mime = {
   ".ttf": "font/ttf",
   ".txt": "text/plain",
   ".pdf": "application/pdf",
+  // Pagefind compiles its index with WebAssembly.instantiateStreaming, which
+  // only accepts this exact content type. GitHub Pages/Cloudflare serve it in
+  // production, so the test server has to as well.
+  ".wasm": "application/wasm",
 };
 
 const stubs = {
