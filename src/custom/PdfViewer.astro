@@ -18,6 +18,18 @@ const { src, title } = Astro.props;
 const label = title ? `${title} (PDF)` : "PDF document";
 ---
 
+<!-- PDF.js draws the pages on a canvas and puts the links of the document in
+     an annotation layer on top of it, but it only positions that layer with
+     this stylesheet (same one `_layouts/pdf.md` loads in the Jekyll source):
+     `.annotationLayer section` becomes absolutely positioned at the rectangle
+     of each link and the anchor inside the section fills it. Without it the
+     links exist in the DOM but are collapsed at the top of the page and not
+     clickable. -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/pdfjs-dist@^4/web/pdf_viewer.css"
+/>
+
 <div class="pdf-document">
   <div class="pdf-toolbar">
     <button
